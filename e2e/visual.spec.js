@@ -1,3 +1,6 @@
+import fs from 'node:fs'
+import path from 'node:path'
+
 import { test, expect, PATIENT, CARETAKER } from './fixtures/mockBackend.js'
 import { PUBLIC_ROUTES, PATIENT_ROUTES, CARETAKER_ROUTES } from './routes.js'
 import { settle, openMenu } from './helpers.js'
@@ -14,6 +17,35 @@ import { settle, openMenu } from './helpers.js'
  * the run reports failure. That is correct — review the images, commit them,
  * and from then on a diff means someone changed the UI.
  */
+
+// ---------------------------------------------------------------------------
+// Baselines are per-platform, and only exist for the platform they were taken
+// on.
+//
+// Playwright suffixes every snapshot with the OS — landing-anonymous-chromium-
+// win32.png — because identical markup does not render identically across
+// platforms. Font hinting and subpixel antialiasing differ enough that
+// comparing a Windows baseline against a Linux render fails on text that
+// nothing has touched.
+//
+// So the suite runs wherever baselines exist and stands down where they do
+// not, rather than reporting a difference it cannot attribute to a change.
+// To add another platform, run `npm run e2e:visual:update` on it and commit
+// what appears in e2e/visual.spec.js-snapshots/.
+// ---------------------------------------------------------------------------
+// __dirname, not import.meta.url: Playwright transpiles these specs to CJS
+// (the project is not "type": "module"), and import.meta is a syntax error in
+// the output even on a line that never runs.
+const SNAPSHOT_DIR = path.join(__dirname, 'visual.spec.js-snapshots')
+
+const hasBaselines = fs.existsSync(SNAPSHOT_DIR)
+    && fs.readdirSync(SNAPSHOT_DIR).some(f => f.endsWith(`-${process.platform}.png`))
+
+test.skip(
+    !hasBaselines,
+    `No visual baselines for ${process.platform}. `
+    + `Generate them with "npm run e2e:visual:update" on this platform and commit them.`
+)
 
 // A fixed instant, so anything rendering a date or a relative time is stable.
 const FROZEN_TIME = new Date('2026-07-28T09:30:00Z')

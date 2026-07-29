@@ -9,14 +9,38 @@ only ever consults real detectors, so it can say no.
 The regression this guards is concrete: the signup photo check called /embed,
 which can never fail, so it accepted a photo of anything at all.
 """
+from contextlib import contextmanager
 from unittest.mock import patch
 
 import pytest
 
 
+@contextmanager
+def mocked_deepface():
+    """
+    A stand-in detector, on a machine that may not have a real one.
+
+    Patching `app.main.DeepFace` alone is not enough. The endpoint checks
+    `DEEPFACE_AVAILABLE` first and answers 503 without ever touching DeepFace,
+    so on any machine without the package — CI, most obviously — every test
+    below was asserting against that 503 rather than the behaviour it names.
+    They did not fail there; they passed for the wrong reason until the
+    expected status happened not to be 503, which is a worse outcome than
+    failing.
+
+    Both are patched together so these tests exercise the detector-selection
+    logic wherever they run. The tests that genuinely care about the package
+    being absent set the flag themselves, and the ones that use real detectors
+    do not come through here at all.
+    """
+    with patch("app.main.DeepFace") as deepface, \
+         patch("app.main.DEEPFACE_AVAILABLE", True):
+        yield deepface
+
+
 class TestDetection:
     def test_reports_a_face_when_a_detector_finds_one(self, client, upload):
-        with patch("app.main.DeepFace") as deepface:
+        with mocked_deepface() as deepface:
             deepface.extract_faces.return_value = [{"face": "data"}]
 
             response = client.post("/detect-face", files=upload)
@@ -25,7 +49,7 @@ class TestDetection:
         assert response.json()["face_detected"] is True
 
     def test_counts_the_faces_it_found(self, client, upload):
-        with patch("app.main.DeepFace") as deepface:
+        with mocked_deepface() as deepface:
             deepface.extract_faces.return_value = [{"face": 1}, {"face": 2}]
 
             data = client.post("/detect-face", files=upload).json()
@@ -33,7 +57,7 @@ class TestDetection:
         assert data["face_count"] == 2
 
     def test_names_the_detector_that_succeeded(self, client, upload):
-        with patch("app.main.DeepFace") as deepface:
+        with mocked_deepface() as deepface:
             deepface.extract_faces.return_value = [{"face": "data"}]
 
             data = client.post("/detect-face", files=upload).json()
@@ -42,7 +66,7 @@ class TestDetection:
 
     # The whole point of the endpoint: when nothing detects a face, say so.
     def test_reports_no_face_when_every_detector_fails(self, client, upload):
-        with patch("app.main.DeepFace") as deepface:
+        with mocked_deepface() as deepface:
             deepface.extract_faces.side_effect = ValueError("Face could not be detected")
 
             data = client.post("/detect-face", files=upload).json()
@@ -61,7 +85,7 @@ class TestDetection:
                 raise ImportError("mediapipe not installed")
             return [{"face": "data"}]
 
-        with patch("app.main.DeepFace") as deepface:
+        with mocked_deepface() as deepface:
             deepface.extract_faces.side_effect = flaky
 
             data = client.post("/detect-face", files=upload).json()
@@ -74,7 +98,7 @@ class TestDetection:
     # answer meaningful. If either changes, this endpoint silently becomes a
     # rubber stamp again.
     def test_never_disables_detection(self, client, upload):
-        with patch("app.main.DeepFace") as deepface:
+        with mocked_deepface() as deepface:
             deepface.extract_faces.side_effect = ValueError("no face")
 
             client.post("/detect-face", files=upload)
@@ -101,7 +125,7 @@ class TestUnavailableVersusNoFace:
         return err
 
     def test_a_missing_package_is_not_a_missing_face(self, client, upload):
-        with patch("app.main.DeepFace") as deepface:
+        with mocked_deepface() as deepface:
             deepface.extract_faces.side_effect = ImportError(
                 "MediaPipe is an optional detector, ensure the library is installed."
             )
@@ -114,7 +138,7 @@ class TestUnavailableVersusNoFace:
         assert response.json()["detail"]["code"] == "DETECTOR_UNAVAILABLE"
 
     def test_a_missing_cascade_file_is_not_a_missing_face(self, client, upload):
-        with patch("app.main.DeepFace") as deepface:
+        with mocked_deepface() as deepface:
             deepface.extract_faces.side_effect = ValueError(
                 "Confirm that opencv is installed on your environment! Expected path ..."
             )
@@ -124,7 +148,7 @@ class TestUnavailableVersusNoFace:
         assert response.status_code == 503
 
     def test_a_missing_dnn_module_is_not_a_missing_face(self, client, upload):
-        with patch("app.main.DeepFace") as deepface:
+        with mocked_deepface() as deepface:
             deepface.extract_faces.side_effect = ValueError(
                 "Exception while calling opencv.dnn module. This is an optional dependency."
             )
@@ -134,7 +158,7 @@ class TestUnavailableVersusNoFace:
         assert response.status_code == 503
 
     def test_a_genuine_miss_is_reported_as_no_face(self, client, upload):
-        with patch("app.main.DeepFace") as deepface:
+        with mocked_deepface() as deepface:
             deepface.extract_faces.side_effect = self._error(
                 "FaceNotDetected",
                 "Face could not be detected in image.jpg."
@@ -152,7 +176,7 @@ class TestUnavailableVersusNoFace:
                 raise self._error("FaceNotDetected", "Face could not be detected")
             raise ImportError("optional detector")
 
-        with patch("app.main.DeepFace") as deepface:
+        with mocked_deepface() as deepface:
             deepface.extract_faces.side_effect = by_backend
 
             response = client.post("/detect-face", files=upload)
@@ -162,7 +186,7 @@ class TestUnavailableVersusNoFace:
 
     def test_retinaface_is_among_the_backends_tried(self, client, upload):
         """It is the only one that works on a stock install here."""
-        with patch("app.main.DeepFace") as deepface:
+        with mocked_deepface() as deepface:
             deepface.extract_faces.side_effect = ImportError("nope")
 
             client.post("/detect-face", files=upload)
@@ -174,7 +198,7 @@ class TestUnavailableVersusNoFace:
         assert "retinaface" in attempted
 
     def test_an_unreadable_file_is_the_callers_fault(self, client, upload):
-        with patch("app.main.DeepFace") as deepface:
+        with mocked_deepface() as deepface:
             deepface.extract_faces.side_effect = ValueError(
                 "Exception while loading /tmp/whatever.jpg"
             )
@@ -248,7 +272,12 @@ class TestFailures:
             files={"file": ("notes.txt", b"not an image", "text/plain")}
         )
 
-        assert response.status_code in (200, 400, 500)
+        # No detector is mocked here on purpose: this asks what a real
+        # deployment does with rubbish input. 503 belongs in the list for the
+        # same reason it does in TestAgainstRealDetectors — on a server with no
+        # detector installed, "I cannot look at this" is the honest answer, and
+        # the only outcome actually being ruled out is an unhandled crash.
+        assert response.status_code in (200, 400, 500, 503)
 
     def test_rejects_an_oversized_upload(self, client):
         response = client.post(
@@ -280,7 +309,7 @@ class TestTempFileHygiene:
 
         before = set(os.listdir(TEMP_DIR)) if os.path.isdir(TEMP_DIR) else set()
 
-        with patch("app.main.DeepFace") as deepface:
+        with mocked_deepface() as deepface:
             deepface.extract_faces.return_value = [{"face": "data"}]
             client.post("/detect-face", files=upload)
 

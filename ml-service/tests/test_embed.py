@@ -149,15 +149,17 @@ class TestFailures:
             files={"file": ("notes.txt", b"this is not an image", "text/plain")}
         )
 
-        # Either "no face here" or an embed failure — but a handled response,
-        # not a stack trace escaping as a 502 from the proxy.
-        assert response.status_code in (400, 500)
+        # Either "no face here", an embed failure, or — on a server with no
+        # model installed — an honest 503. Any of those is a handled response,
+        # which is the point: what must not happen is a stack trace escaping as
+        # a 502 from the proxy.
+        assert response.status_code in (400, 500, 503)
         assert "detail" in response.json()
 
     def test_an_empty_file_is_handled(self, client):
         response = client.post("/embed", files={"file": ("empty.jpg", b"", "image/jpeg")})
 
-        assert response.status_code in (400, 500)
+        assert response.status_code in (400, 500, 503)
 
 
 class TestEmbeddingNormalisation:

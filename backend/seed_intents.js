@@ -1,9 +1,29 @@
-const fs = require('fs');
+/**
+ * Seed the voice intent dictionary (see migration 013).
+ *
+ * Run manually against a database you own:
+ *   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node backend/seed_intents.js
+ *
+ * Both are required rather than defaulted. This previously fell back to the
+ * Supabase CLI's stock local service_role key — a published constant, so
+ * nothing was ever secret about it, but a service_role key bypasses every
+ * row-level policy in the database and one sitting in a source file is a
+ * pattern worth not shipping. It also tripped the secret scanner on every run,
+ * which is how a real key would have been missed among the noise.
+ */
 const { createClient } = require('@supabase/supabase-js');
 
 async function applyIntents() {
-    const supabaseUrl = process.env.VITE_API_URL || 'http://127.0.0.1:54321';
-    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRlZmF1bHQiLCJyb2xlIjoic2VydmljZV9yb2xlIiwiaWF0IjoxNzA5NzMyMTc0LCJleHAiOjIwMjUzMDgxNzR9.uO3z_g_hK04ZJ_wL-aX05B86rTz8X-sR_L0R8O304-4'; // default local dev key
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    if (!supabaseUrl || !supabaseKey) {
+        console.error(
+            'Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY before running this.\n' +
+            'For a local stack, `supabase start` prints both.'
+        );
+        process.exit(1);
+    }
 
     const supabase = createClient(supabaseUrl, supabaseKey);
     

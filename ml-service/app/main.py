@@ -422,18 +422,24 @@ async def detect_face(
         - face_count: how many faces were found
         - detector: which backend found them
     """
-    if not DEEPFACE_AVAILABLE:
-        raise HTTPException(
-            status_code=503,
-            detail={
-                "code": "MODEL_UNAVAILABLE",
-                "message": "Face detection is not installed on this server"
-            }
-        )
-
     temp_path = None
     try:
+        # The upload is validated before the server's own capability is
+        # considered, because the two answer different questions. An oversized
+        # or unreadable file is the caller's problem and stays their problem
+        # whether or not a detector is installed — answering 503 to a 20MB
+        # upload tells them to retry later, when what they actually need to
+        # hear is that the file is too big.
         temp_path = await save_temp_file(file)
+
+        if not DEEPFACE_AVAILABLE:
+            raise HTTPException(
+                status_code=503,
+                detail={
+                    "code": "MODEL_UNAVAILABLE",
+                    "message": "Face detection is not installed on this server"
+                }
+            )
 
         # Real detectors only. No "skip", and enforce_detection stays on, so a
         # negative result means the detector genuinely found nothing.
