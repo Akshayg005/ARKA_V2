@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Environment files (keep .env.example in repo)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Build outputs
+dist/
+build/
+*.egg-info/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+.logs/
+
+# Uploads (local dev only)
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Test coverage
+coverage/
+.pytest_cache/
+
+# Playwright run output. The snapshot baselines under
+# e2e/*-snapshots/ are NOT ignored — those are the committed reference images
+# the visual regression suite compares against.
+test-results/
+playwright-report/
+e2e-results.json
+
+# ML inference scratch space
+temp_uploads/

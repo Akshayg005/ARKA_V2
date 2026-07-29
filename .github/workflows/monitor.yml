@@ -1,0 +1,93 @@
+name: Production monitoring
+
+# Synthetic probes against the live deployment.
+#
+# This is the layer that catches what tests cannot: an expired certificate, a
+# model that failed to load after a restart, a dependency that went down on its
+# own schedule. It runs on a timer rather than on a commit, because production
+# breaks without anyone pushing anything.
+on:
+  schedule:
+    # Every 15 minutes. Frequent enough that an outage is measured in minutes,
+    # infrequent enough not to look like traffic to the rate limiter.
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+jobs:
+  probe:
+    name: Probe production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run probes
+        id: probe
+        env:
+          ARKA_API_URL: ${{ vars.ARKA_API_URL }}
+          ARKA_WEB_URL: ${{ vars.ARKA_WEB_URL }}
+          ARKA_ML_URL: ${{ vars.ARKA_ML_URL }}
+        run: |
+          node monitoring/probe.mjs --json > probe.json || echo "exit=$?" >> "$GITHUB_OUTPUT"
+          cat probe.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe-${{ github.run_id }}
+          path: probe.json
+          retention-days: 30
+
+      # Exit code 2 means a check failed that a person using ARKA would feel —
+      # the app being unreachable, or authentication failing open. An issue is
+      # opened rather than a silent red run, so it is visible without anyone
+      # watching the Actions tab.
+      - name: Raise an incident
+        if: steps.probe.outputs.exit == '2'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs')
+            const report = JSON.parse(fs.readFileSync('probe.json', 'utf8'))
+            const failing = report.results.filter(r => !r.ok && r.severity === 'page')
+
+            const body = [
+              `Synthetic monitoring detected a user-facing failure at ${report.timestamp}.`,
+              '',
+              ...failing.flatMap(f => [
+                `**${f.name}** — ${f.summary}`,
+                `> ${f.impact}`,
+                ''
+              ]),
+              `Run: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
+            ].join('\n')
+
+            const title = `Production incident: ${failing.map(f => f.name).join(', ')}`
+
+            // Reuse an open incident rather than filing one every 15 minutes
+            // for the duration of an outage.
+            const existing = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              labels: 'incident',
+              state: 'open'
+            })
+
+            if (existing.data.length > 0) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.data[0].number,
+                body: `Still failing at ${report.timestamp}.`
+              })
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+                labels: ['incident']
+              })
+            }

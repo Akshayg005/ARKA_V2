@@ -1,0 +1,51 @@
+{
+  "name": "arka",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ARKA — a memory-care companion for people living with Alzheimer's and the people who care for them",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "dev": "node scripts/start.mjs",
+    "check": "node scripts/start.mjs --check",
+    "stop": "node scripts/start.mjs --stop",
+    "start:no-ml": "node scripts/start.mjs --no-ml",
+    "reinstall": "node scripts/start.mjs --install",
+    "build": "npm --prefix frontend run build",
+
+    "test": "npm run test:backend && npm run test:frontend && npm run test:ml",
+    "test:backend": "npm --prefix backend test",
+    "test:frontend": "npm --prefix frontend test",
+    "test:ml": "node scripts/pytest.mjs",
+    "test:coverage": "npm --prefix backend run test:coverage && npm --prefix frontend run test:coverage",
+
+    "e2e": "playwright test",
+    "e2e:ui": "playwright test --ui",
+    "e2e:report": "playwright show-report",
+    "e2e:navigation": "playwright test e2e/navigation.spec.js e2e/crawl.spec.js",
+    "e2e:forms": "playwright test e2e/forms.spec.js e2e/uploads.spec.js e2e/interactions.spec.js",
+    "e2e:a11y": "playwright test e2e/a11y.spec.js",
+    "e2e:visual": "playwright test e2e/visual.spec.js",
+    "e2e:visual:update": "playwright test e2e/visual.spec.js --update-snapshots",
+    "e2e:install": "playwright install --with-deps chromium",
+
+    "loadtest": "npm --prefix backend run loadtest",
+    "loadtest:stress": "npm --prefix backend run loadtest:stress",
+
+    "security": "node security/scan.mjs",
+    "security:strict": "node security/scan.mjs --level moderate",
+
+    "monitor": "node monitoring/probe.mjs",
+    "monitor:watch": "node monitoring/probe.mjs --watch",
+
+    "verify": "npm run test && npm run e2e && npm run security"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.12.1",
+    "@playwright/test": "^1.62.0",
+    "axe-core": "^4.12.1"
+  }
+}

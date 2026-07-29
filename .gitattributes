@@ -1,0 +1,14 @@
+# Shell scripts must keep LF endings or bash refuses to run them on checkout
+# from a Windows clone ("bad interpreter: /usr/bin/env^M").
+*.sh   text eol=lf
+*.mjs  text eol=lf
+
+# Batch files need CRLF to behave in cmd.exe.
+*.cmd  text eol=crlf
+*.bat  text eol=crlf
+
+# Never normalise binaries.
+*.pt   binary
+*.png  binary
+*.jpg  binary
+*.woff2 binary
