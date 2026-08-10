@@ -244,12 +244,31 @@ def extract_face_embedding(img_path: str) -> dict:
             }
         )
 
-    # Try multiple detector backends in order of quality
+    # Try multiple detector backends in order of preference.
+    #
+    # Which backends work depends on the installed packages:
+    #   - mediapipe: requires `pip install mediapipe`
+    #   - opencv:    requires haarcascade XML + dnn module (opencv-contrib)
+    #   - retinaface: ships its own weights — reliably available
+    #
+    # The previous fallback chain ended with ("skip", False), which did no
+    # detection at all — it embedded raw pixels of whatever image was given.
+    # That always succeeded, producing false 99% matches for blank walls,
+    # fingers over the lens, etc. That fallback is gone.
+    #
+    # Now only real detectors are used. If none finds a face the endpoint
+    # returns NO_FACE_DETECTED and the backend shows a patient-friendly
+    # message. RetinaFace is the anchor — it works on every machine.
+    #
+    # A face_confidence safety net rejects detections below 0.50: if a
+    # backend claims to find a face but is barely sure, the crop is
+    # unreliable and the embedding would be poor.
+    MIN_FACE_CONFIDENCE = 0.50
+
     backends = [
+        ("retinaface", True),
         ("mediapipe", True),
         ("opencv", True),
-        ("opencv", False),
-        ("skip", False)
     ]
 
     last_error = None
@@ -263,7 +282,19 @@ def extract_face_embedding(img_path: str) -> dict:
             )
 
             if embedding_objs and len(embedding_objs) > 0:
-                embedding = embedding_objs[0]["embedding"]
+                best = embedding_objs[0]
+                embedding = best["embedding"]
+
+                # Safety net: reject low-confidence detections. A backend
+                # that "finds" a face at 10% confidence is guessing, and
+                # the resulting crop will produce a poor embedding.
+                face_conf = best.get("face_confidence", 1.0)
+                if face_conf < MIN_FACE_CONFIDENCE:
+                    last_error = (
+                        f"{backend} detected a region (confidence={face_conf:.2f}) "
+                        f"below the {MIN_FACE_CONFIDENCE} threshold"
+                    )
+                    continue
 
                 # Normalize embedding to unit vector for cosine similarity
                 embedding_np = np.array(embedding, dtype=np.float32)
@@ -324,7 +355,9 @@ async def embed_face(
         - model_version: the DeepFace model used
     
     Error codes:
-        - NO_FACE_DETECTED (400): No face found in the image
+        - NO_FACE_DETECTED (400): No face found in the image. Only real
+          detectors are used — the endpoint will not silently embed raw
+          pixels when no face is present.
         - MULTI_FACE_WARNING: Multiple faces detected — first face used (returned in response, not an error)
         - MODEL_UNAVAILABLE (503): DeepFace not installed
     """
@@ -444,15 +477,14 @@ async def detect_face(
         # Real detectors only. No "skip", and enforce_detection stays on, so a
         # negative result means the detector genuinely found nothing.
         #
-        # Ordered cheapest first. The lightweight ones are frequently absent —
-        # mediapipe is an optional package, and opencv's haarcascade XML and
-        # dnn module are missing from some builds — so retinaface is kept at the
-        # end as the one that reliably ships working weights.
+        # Ordered by reliability: retinaface ships its own weights and works
+        # on every machine. The others are kept as fallbacks in case they
+        # are installed and happen to be faster.
         tried = []
         reached_a_verdict = False
         unreadable = False
 
-        for backend in ("mediapipe", "opencv", "ssd", "retinaface"):
+        for backend in ("retinaface", "mediapipe", "opencv", "ssd"):
             try:
                 faces = DeepFace.extract_faces(
                     img_path=temp_path,

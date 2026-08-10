@@ -44,7 +44,7 @@ function ObjectRecognize() {
                 speak(`I can see: ${data.objects.map(describe).join('. ')}`)
             } else if (data.success) {
                 setResults([])
-                recordActivity('object_scan', 'Looked at something ARKA could not identify', {
+                recordActivity('object_scan', 'Looked at something SmritiSetu could not identify', {
                     found: false
                 })
                 setError('I could not make out anything clearly. Try moving closer.')

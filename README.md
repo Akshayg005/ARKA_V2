@@ -1,8 +1,8 @@
-# ARKA — Alzheimer's Recognition & Knowledge Assistant
+# *SmritiSetu* (स्मृतिसेतु) — Alzheimer's Recognition & Knowledge Assistant
 
 **A memory-care companion for people living with Alzheimer's, and for the people who look after them.**
 
-ARKA replaces the things this illness takes away first — recognising a face,
+SmritiSetu replaces the things this illness takes away first — recognising a face,
 remembering whether the morning pill was taken, recalling a phone number — with
 software that holds them instead. The patient's screen asks for one decision at
 a time in plain words. The caretaker's screen holds everything else.
@@ -20,7 +20,7 @@ a time in plain words. The caretaker's screen holds everything else.
 ## Quick start
 
 ```bash
-git clone <your-repo-url> && cd ARKA
+git clone <your-repo-url> && cd SmritiSetu
 npm start
 ```
 
@@ -90,7 +90,7 @@ that order is oddly consistent: recalling a name goes early, recognising a face
 goes late. Remembering *whether* you did something goes early; recognising the
 thing itself goes late. Numbers go early. Faces go last.
 
-Almost every piece of ARKA is built on that asymmetry.
+Almost every piece of SmritiSetu is built on that asymmetry.
 
 - The call list is **faces**, not names, because tapping a face still works long
   after dialling a number does not.
@@ -136,7 +136,7 @@ emergency contact instead of claiming help is coming.
 | **Medicine schedule** | Add a medicine with its times; it appears on the patient's screen when due. A 14-day adherence strip shows at a glance which days went wrong. |
 | **Reminders** | Write what the patient should hear and when. Each one reports back whether it was spoken and whether they confirmed hearing it, so *"scheduled"*, *"said aloud"* and *"heard"* stay three different facts. Correcting the time speaks it again rather than silently cancelling it. |
 | **Safe zones** | Tap a map to place a zone and choose how far the patient may go. Leaving it raises an alert with a directions link. Repeat alerts are suppressed for ten minutes so one walk is not twenty notifications. |
-| **Adding a patient** | By their ARKA ID, not by name — an ID identifies exactly one person, while a name search returned strangers who happened to share one. The photo, first name and age come back so you can confirm it is who you meant before claiming them; nothing else about them is disclosed. |
+| **Adding a patient** | By their SmritiSetu ID, not by name — an ID identifies exactly one person, while a name search returned strangers who happened to share one. The photo, first name and age come back so you can confirm it is who you meant before claiming them; nothing else about them is disclosed. |
 | **Multiple caretakers** | Care is rarely a one-person job. Siblings and professional carers can all link to the same patient, each maintaining their own relationship and private notes. |
 | **Profile & relationships** | Record how you are related to each patient — daughter, neighbour, professional carer — plus private notes only you can see. |
 | **Recognition log** | Every attempt, matched or not, with confidence and timestamp. |
@@ -326,7 +326,7 @@ motor control.
 | GET | `/reminders/due` | any | What the patient's device should say now |
 | POST | `/reminders/:id/announced` · `/acknowledge` | any | Said aloud · patient heard it |
 | GET | `/patients` | caretaker | Patients in your care |
-| GET | `/patients/lookup` | caretaker | Find one patient by their ARKA ID |
+| GET | `/patients/lookup` | caretaker | Find one patient by their SmritiSetu ID |
 | POST | `/patients/:id/claim` | caretaker | Take into care |
 | PATCH | `/patients/:id/care` | caretaker | Relationship and notes |
 | DELETE | `/patients/:id/claim` | caretaker | Step back from care |
@@ -368,7 +368,7 @@ that matter most:
 ## Project structure
 
 ```
-ARKA/
+SmritiSetu/
 ├── frontend/
 │   └── src/
 │       ├── pages/        # Landing, Login, AuthCallback, Profile,

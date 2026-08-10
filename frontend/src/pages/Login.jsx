@@ -149,12 +149,12 @@ function Login() {
                         <p className="lead" style={{ marginTop: 'var(--s6)', maxWidth: '38ch' }}>
                             {isLogin
                                 ? 'Patients land on a simple home screen. Caretakers land on the dashboard.'
-                                : 'Patients can sign up freely. Caretakers need their patient\'s ARKA ID to link accounts.'}
+                                : 'Patients can sign up freely. Caretakers need their patient\'s SmritiSetu ID to link accounts.'}
                         </p>
 
                         {!isLogin && (
                             <p className="notice" style={{ marginTop: 'var(--s6)', maxWidth: '40ch' }}>
-                                Everyone gets a short ARKA ID like <strong>ARKA-P-XXXXXX</strong>.
+                                Everyone gets a short SmritiSetu ID like <strong>ARKA-P-XXXXXX</strong>.
                                 Caretakers use it to find the right person when names repeat.
                             </p>
                         )}
@@ -382,7 +382,7 @@ function Login() {
                                             />
                                         </div>
                                         <p className="muted" style={{ fontSize: 'var(--text-xs)' }}>
-                                            Ask your patient for their ARKA ID — it's shown in their Profile section.
+                                            Ask your patient for their SmritiSetu ID — it's shown in their Profile section.
                                         </p>
                                     </div>
 

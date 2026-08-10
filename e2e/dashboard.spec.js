@@ -25,7 +25,7 @@ test.describe('knowing who the patient is', () => {
         await expect(page.getByText(/your daughter/i)).toBeVisible()
     })
 
-    test('shows the patient’s ARKA ID', async ({ caretakerPage: page }) => {
+    test('shows the patient’s SmritiSetu ID', async ({ caretakerPage: page }) => {
         await page.goto('/dashboard')
         await settle(page)
 

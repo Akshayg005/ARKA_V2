@@ -438,7 +438,7 @@ function main() {
         return
     }
 
-    console.log(`ARKA security scan — failing at "${FAIL_LEVEL}" and above\n`)
+    console.log(`SmritiSetu security scan — failing at "${FAIL_LEVEL}" and above\n`)
 
     const byArea = {}
     for (const finding of findings) {

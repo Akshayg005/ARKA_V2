@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 /**
- * Playwright configuration for the ARKA end-to-end suite.
+ * Playwright configuration for the SmritiSetu end-to-end suite.
  *
  * The suite drives the real frontend but never reaches Supabase or the Express
  * backend: every request is intercepted in the browser (see
@@ -66,7 +66,7 @@ export default defineConfig({
             }
         },
         {
-            // A patient using ARKA is far more likely to be on a phone than a
+            // A patient using SmritiSetu is far more likely to be on a phone than a
             // laptop, so the mobile layout is a first-class target.
             name: 'mobile-chrome',
             use: { ...devices['Pixel 7'] },

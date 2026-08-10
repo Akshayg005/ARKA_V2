@@ -3,7 +3,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 /**
  * A button that shows it is working.
  *
- * Every button in ARKA that talks to the network needs the same three things:
+ * Every button in SmritiSetu that talks to the network needs the same three things:
  * a spinner while the request is in flight, protection against being pressed
  * twice, and a guarantee that it goes back to normal even when the request
  * fails. Written out by hand at each call site, one of the three was always

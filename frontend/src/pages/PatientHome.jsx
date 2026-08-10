@@ -298,7 +298,7 @@ function PatientHome() {
 
                     {sosResult && !sosResult.delivered && (
                         <div className="notice notice--warn reveal" style={{ marginTop: 'var(--s4)' }} role="alert">
-                            <strong>Nobody is looking after you on ARKA yet.</strong>
+                            <strong>Nobody is looking after you on SmritiSetu yet.</strong>
                             <span style={{ display: 'block', marginTop: 'var(--s2)' }}>
                                 Your alert was saved, but there is no caretaker to receive it.
                                 Please phone someone you trust, or call your local emergency number.

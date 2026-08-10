@@ -40,7 +40,7 @@ jobs:
           path: probe.json
           retention-days: 30
 
-      # Exit code 2 means a check failed that a person using ARKA would feel —
+      # Exit code 2 means a check failed that a person using SmritiSetu would feel —
       # the app being unreachable, or authentication failing open. An issue is
       # opened rather than a silent red run, so it is visible without anyone
       # watching the Actions tab.

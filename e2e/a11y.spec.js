@@ -6,7 +6,7 @@ import { settle, openMenu } from './helpers.js'
 /**
  * Accessibility scanning with axe-core.
  *
- * This matters more here than in most apps. ARKA's users are older, often have
+ * This matters more here than in most apps. SmritiSetu's users are older, often have
  * impaired vision, and increasingly navigate by voice or by habit rather than
  * by reading. A contrast failure or an unlabelled control is not a lint warning
  * on this product — it is the feature not working for the person it is for.
@@ -146,7 +146,7 @@ test.describe('landmarks and structure', () => {
     test('the page has a descriptive title', async ({ page }) => {
         await page.goto('/')
 
-        await expect(page).toHaveTitle(/ARKA/)
+        await expect(page).toHaveTitle(/SmritiSetu/)
     })
 })
 

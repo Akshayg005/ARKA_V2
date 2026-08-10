@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ARKA — Design System
+   SmritiSetu — Design System
 
    Warm, human, unhurried. This is software people reach for on a difficult
    day, so it leans soft: generous corner radii, warm paper tones, gentle
@@ -767,7 +767,7 @@ a { color: inherit; text-decoration: none; }
   height: 68px;
 }
 
-/* When logged in: 3-column grid so ARKA is truly centered. */
+/* When logged in: 3-column grid so SmritiSetu is truly centered. */
 .masthead-nav__inner--authed {
   display: grid;
   grid-template-columns: 44px 1fr 44px;
@@ -777,7 +777,7 @@ a { color: inherit; text-decoration: none; }
 
 .masthead-nav__inner--authed .hamburger { justify-self: start; }
 
-/* When authed, fill the navbar height with ARKA (68px bar - 2px gap = 66px) */
+/* When authed, fill the navbar height with SmritiSetu (68px bar - 2px gap = 66px) */
 .masthead-nav__inner--authed .wordmark {
   font-size: clamp(2rem, 5vw, 2.75rem);
   line-height: 66px;
@@ -793,6 +793,7 @@ a { color: inherit; text-decoration: none; }
   font-variation-settings: 'SOFT' 42, 'WONK' 0, 'opsz' 144;
   font-size: 1.4rem;
   font-weight: 600;
+  font-style: italic;
   letter-spacing: 0.1em;
   color: var(--ink);
   display: inline-flex;

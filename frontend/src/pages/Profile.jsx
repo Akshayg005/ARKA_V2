@@ -139,7 +139,7 @@ function Profile() {
                                 <strong>Nobody is assigned to you yet.</strong>
                                 <span style={{ display: 'block', marginTop: 'var(--s2)' }}>
                                     Until a caretaker takes you into their care, an SOS is recorded
-                                    but nobody receives it. Give your ARKA ID above to the person
+                                    but nobody receives it. Give your SmritiSetu ID above to the person
                                     who looks after you so they can find you.
                                 </span>
                             </div>
@@ -234,7 +234,7 @@ function DangerZone({ profile, patientCount }) {
             {!open ? (
                 <div className="panel panel--pad" style={{ marginTop: 'var(--s5)' }}>
                     <p className="muted" style={{ fontSize: 'var(--text-sm)' }}>
-                        You can close your ARKA account at any time. Everything belonging
+                        You can close your SmritiSetu account at any time. Everything belonging
                         to it is erased and cannot be recovered.
                     </p>
                     <button
@@ -257,7 +257,7 @@ function DangerZone({ profile, patientCount }) {
                         Someone deciding this deserves to know what they lose. */}
                     <p style={{ marginTop: 'var(--s4)' }}>This permanently erases:</p>
                     <ul className="muted" style={{ marginTop: 'var(--s2)', paddingLeft: 'var(--s6)', fontSize: 'var(--text-sm)' }}>
-                        <li>your sign-in and your ARKA ID</li>
+                        <li>your sign-in and your SmritiSetu ID</li>
                         <li>your profile photo and contact details</li>
                         {!isCaretaker && (
                             <>
@@ -564,7 +564,7 @@ function CareRoster({ patients, onChanged }) {
                         <h2 className="display display--s">Nobody assigned yet</h2>
                         <p className="prose" style={{ marginTop: 'var(--s2)' }}>
                             Use &ldquo;Assign a patient&rdquo; on the dashboard. Ask them for their
-                            ARKA ID first — it is the reliable way to pick the right person when
+                            SmritiSetu ID first — it is the reliable way to pick the right person when
                             names repeat.
                         </p>
                     </div>

@@ -9,7 +9,7 @@ import { test, expect, FIXTURES } from './fixtures/mockBackend.js'
 test('the landing page renders for an anonymous visitor', async ({ page }) => {
     await page.goto('/')
 
-    await expect(page).toHaveTitle(/ARKA/i)
+    await expect(page).toHaveTitle(/SmritiSetu/i)
     await expect(page.locator('#root')).not.toBeEmpty()
 })
 

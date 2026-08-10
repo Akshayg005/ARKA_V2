@@ -38,7 +38,7 @@ export function useRealtimeSOS({ onNewAlert, enabled = true } = {}) {
 
     const showBrowserNotification = useCallback((alert) => {
         if ('Notification' in window && Notification.permission === 'granted') {
-            const notification = new Notification('🚨 SOS Alert — ARKA', {
+            const notification = new Notification('🚨 SOS Alert — SmritiSetu', {
                 body: `${alert.patient_name || 'Patient'} needs help! ${alert.location ? 'Location available.' : 'No location available.'}`,
                 icon: '/favicon.ico',
                 tag: `sos-${alert.alert_id}`,

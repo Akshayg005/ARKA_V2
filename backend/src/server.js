@@ -283,7 +283,7 @@ function checkConfig() {
 if (require.main === module) {
     checkConfig();
     app.listen(PORT, () => {
-        console.log(`ARKA Backend running on port ${PORT}`);
+        console.log(`SmritiSetu Backend running on port ${PORT}`);
         console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
     });
 }

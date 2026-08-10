@@ -530,7 +530,7 @@ function WhereTheyAre({ activity, firstName }) {
                 </h3>
                 <p className="muted" style={{ fontSize: 'var(--text-sm)' }}>
                     No location yet. {firstName}&rsquo;s phone shares its position while the
-                    ARKA app is open and location permission has been granted.
+                    SmritiSetu app is open and location permission has been granted.
                 </p>
             </div>
         )

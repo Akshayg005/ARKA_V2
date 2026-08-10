@@ -1,7 +1,7 @@
 /**
  * Medication scheduling.
  *
- * This is the part of ARKA where a bug has physical consequences: telling
+ * This is the part of SmritiSetu where a bug has physical consequences: telling
  * someone with Alzheimer's that a dose is due when they already took it can
  * cause a double dose. The state machine is tested directly.
  */

@@ -1,6 +1,6 @@
-# Testing ARKA
+# Testing SmritiSetu
 
-ARKA is used by people who cannot always tell you that something is wrong. A
+SmritiSetu is used by people who cannot always tell you that something is wrong. A
 patient who taps "get help" and sees nothing happen may not report it, and may
 not try again. That shapes what is tested here and how hard each layer pushes:
 the SOS path, the authorization boundaries between one patient's data and
@@ -80,7 +80,7 @@ Column defaults are transcribed from `supabase/migrations` into
 the default applied the cooldown appears broken when it is not.
 
 **Frontend** — the Supabase client is mocked per test file. `src/test/setup.js`
-installs the browser APIs jsdom lacks; ARKA leans on camera, microphone,
+installs the browser APIs jsdom lacks; SmritiSetu leans on camera, microphone,
 geolocation, speech synthesis and speech recognition more than most apps, and
 none of them exist in jsdom.
 
@@ -173,7 +173,7 @@ than only before a release.
 ## Production monitoring
 
 `monitoring/probe.mjs` runs from `.github/workflows/monitor.yml` every 15
-minutes. Each check declares what its failure means for a person using ARKA,
+minutes. Each check declares what its failure means for a person using SmritiSetu,
 because an alert that says "check 7 failed" tells whoever is woken up nothing
 about whether to get out of bed.
 

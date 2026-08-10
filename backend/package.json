@@ -1,7 +1,7 @@
 {
   "name": "arka-backend",
   "version": "1.0.0",
-  "description": "ARKA Alzheimer's Care Platform - Express Backend",
+  "description": "SmritiSetu Alzheimer's Care Platform - Express Backend",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",

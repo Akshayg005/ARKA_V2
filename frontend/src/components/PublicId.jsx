@@ -31,7 +31,7 @@ function PublicId({ value, small = false }) {
             onClick={copy}
             className="public-id"
             data-small={small || undefined}
-            aria-label={`ARKA ID ${value.split('').join(' ')}. Tap to copy.`}
+            aria-label={`SmritiSetu ID ${value.split('').join(' ')}. Tap to copy.`}
             title="Copy this ID"
         >
             <span className="public-id__value">{value}</span>

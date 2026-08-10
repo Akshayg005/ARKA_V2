@@ -1,6 +1,6 @@
 /**
  * Zod-based request validation middleware and schema definitions.
- * Centralizes all input validation for the ARKA API.
+ * Centralizes all input validation for the SmritiSetu API.
  */
 const { z } = require('zod');
 

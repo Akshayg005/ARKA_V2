@@ -9,7 +9,7 @@ import { test as base, expect } from '@playwright/test'
  * The alternative was pointing the suite at a live Supabase project. That
  * sounds more realistic and is worse in practice: the tests then fail when the
  * network is slow, when someone else runs them at the same time, or when a
- * seeded row drifts. None of those failures say anything about ARKA. What the
+ * seeded row drifts. None of those failures say anything about SmritiSetu. What the
  * browser does with a given response is the part worth testing, and that is
  * exactly what this preserves.
  */

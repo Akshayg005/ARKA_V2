@@ -160,8 +160,8 @@ function DailySummary({ patientId, patientName }) {
                         <p>Nothing recorded {describeDate(date).toLowerCase()}.</p>
                         <p className="muted" style={{ fontSize: 'var(--text-sm)' }}>
                             {date === today
-                                ? `This fills in as ${firstName} uses ARKA during the day.`
-                                : `${firstName} did not use ARKA on this day.`}
+                                ? `This fills in as ${firstName} uses SmritiSetu during the day.`
+                                : `${firstName} did not use SmritiSetu on this day.`}
                         </p>
                     </div>
                 ) : (

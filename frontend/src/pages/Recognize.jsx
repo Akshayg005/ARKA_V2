@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { api, recordActivity } from '../services/api'
 import { useCamera } from '../hooks/useCamera'
@@ -53,11 +53,17 @@ function Recognize() {
                     }
                 )
 
+                // Speak the result aloud so the patient hears who it is
+                speakResult(response.name, response.relationship, response.confidence_tier)
+
                 if (response.audio_url && audioRef.current) {
-                    audioRef.current.src = response.audio_url
-                    audioRef.current.play().catch(() => {
-                        // Autoplay blocked — the Play memory button covers this
-                    })
+                    // Delay audio playback slightly so speech finishes first
+                    setTimeout(() => {
+                        audioRef.current.src = response.audio_url
+                        audioRef.current.play().catch(() => {
+                            // Autoplay blocked — the Play memory button covers this
+                        })
+                    }, 2500)
                 }
             } else if (response.status === 'no_face') {
                 setStatus('no-face')
@@ -79,11 +85,39 @@ function Recognize() {
         setStatus('idle')
         setResult(null)
         setError(null)
+        // Stop any ongoing speech
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel()
+        }
         if (audioRef.current) {
             audioRef.current.pause()
             audioRef.current.src = ''
         }
     }
+
+    /**
+     * Speak the recognised person's name and relationship aloud.
+     * Uses the Web Speech API (SpeechSynthesis), which is supported
+     * in all modern browsers including mobile Safari.
+     */
+    const speakResult = useCallback((name, relationship, tier) => {
+        if (!('speechSynthesis' in window)) return
+
+        // Cancel any queued speech first
+        window.speechSynthesis.cancel()
+
+        const hedge = tier === 'high' ? 'This is' : 'This might be'
+        const text = relationship
+            ? `${hedge} ${name}, your ${relationship}.`
+            : `${hedge} ${name}.`
+
+        const utterance = new SpeechSynthesisUtterance(text)
+        utterance.rate = 0.9
+        utterance.pitch = 1.0
+        utterance.lang = 'en-IN'
+
+        window.speechSynthesis.speak(utterance)
+    }, [])
 
     const busy = status === 'capturing' || status === 'recognizing'
     const isSure = result?.confidenceTier === 'high'

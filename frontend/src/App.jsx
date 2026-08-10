@@ -113,7 +113,7 @@ function ProtectedRoute({ children, allowedRoles }) {
                     <div className="notice notice--error" role="alert" style={{ maxWidth: '42ch' }}>
                         <p>This account cannot open that page.</p>
                         <p className="muted" style={{ fontSize: 'var(--text-sm)', marginTop: 'var(--s2)' }}>
-                            Its account type is not one ARKA recognises. Signing in again may
+                            Its account type is not one SmritiSetu recognises. Signing in again may
                             help; if it does not, whoever set the account up will need to look
                             at it.
                         </p>

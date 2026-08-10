@@ -8,7 +8,7 @@
  * pool, a model that failed to load after a restart, or a dependency that went
  * down on its own schedule rather than ours.
  *
- * Every check states what it means for a *person* using ARKA, because an alert
+ * Every check states what it means for a *person* using SmritiSetu, because an alert
  * that says "check 7 failed" tells whoever is woken up nothing about whether to
  * get out of bed. On this product the distinction is real: a slow dashboard is
  * a nuisance, an SOS endpoint that does not answer is somebody's emergency.
@@ -167,13 +167,13 @@ const CHECKS = [
     {
         name: 'web-app-loads',
         severity: PAGE,
-        impact: 'The site is down. Nobody can reach ARKA at all.',
+        impact: 'The site is down. Nobody can reach SmritiSetu at all.',
         async run() {
             const { response, ms } = await fetchWithTimeout(WEB)
             if (!response.ok) return { ok: false, summary: `returned ${response.status}`, ms }
             const html = await response.text()
             if (!html.includes('<div id="root"')) {
-                return { ok: false, summary: 'response is not the ARKA shell', ms }
+                return { ok: false, summary: 'response is not the SmritiSetu shell', ms }
             }
             return { ok: true, summary: `served in ${ms}ms`, ms }
         }
@@ -216,7 +216,7 @@ const ML_CHECKS = [
     {
         name: 'ml-service-healthy',
         severity: WARN,
-        impact: 'Face and object recognition stop working. The rest of ARKA is unaffected.',
+        impact: 'Face and object recognition stop working. The rest of SmritiSetu is unaffected.',
         async run() {
             const { response, ms } = await fetchWithTimeout(`${ML}/health`)
             if (!response.ok) return { ok: false, summary: `returned ${response.status}`, ms }

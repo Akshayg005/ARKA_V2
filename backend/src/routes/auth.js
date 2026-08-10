@@ -174,7 +174,7 @@ router.post('/signup', validateBody(schemas.signup), async (req, res) => {
             // there was nothing on screen to suggest signing in instead.
             //
             // The trade-off is real and deliberate: saying this out loud lets
-            // someone test whether a given address has an ARKA account. Telling
+            // someone test whether a given address has a SmritiSetu account. Telling
             // a confused user the truth is worth more here than hiding it —
             // revert to a generic response if that judgement changes.
             return res.status(409).json({

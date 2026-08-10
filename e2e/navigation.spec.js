@@ -149,7 +149,7 @@ test.describe('navigating with the navbar', () => {
         await page.goto('/patient/medicines')
         await settle(page)
 
-        await page.getByRole('link', { name: /ARKA/i }).first().click()
+        await page.getByRole('link', { name: /SmritiSetu/i }).first().click()
 
         await expect(page).toHaveURL(/\/$/)
     })

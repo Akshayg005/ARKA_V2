@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * ARKA launcher.
+ * SmritiSetu launcher.
  *
  * Written in Node rather than shell so that one command behaves identically in
  * PowerShell, cmd.exe, Git Bash, WSL, macOS and Linux. Node is already a hard
@@ -62,7 +62,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 if (opts.help) {
     console.log(`
-${BLD}ARKA${RST} — start the whole stack with one command.
+${BLD}SmritiSetu${RST} — start the whole stack with one command.
 
   ${BLD}npm start${RST}                  start ml-service, backend and frontend
   ${BLD}npm run check${RST}              verify the environment and exit
@@ -183,7 +183,7 @@ function seedEnv(dir, label) {
 
 // ---------------------------------------------------------------- --stop ----
 if (opts.stop) {
-    console.log(`\n${BLU}::${RST} ${BLD}stopping any running ARKA services${RST}`);
+    console.log(`\n${BLU}::${RST} ${BLD}stopping any running SmritiSetu services${RST}`);
     let freed = 0;
     for (const [name, port] of Object.entries(PORTS)) {
         if (freePort(port)) { ok(`freed port ${port} (${name})`); freed++; }
@@ -193,7 +193,7 @@ if (opts.stop) {
 }
 
 // ============================================================== preflight ===
-console.log(`\n${BLD}ARKA${RST} ${DIM}— Alzheimer's Recognition & Knowledge Assistant${RST}`);
+console.log(`\n${BLD}SmritiSetu${RST} ${DIM}— Alzheimer's Recognition & Knowledge Assistant${RST}`);
 console.log(`${DIM}${ROOT}${RST}\n`);
 
 step('checking prerequisites');
@@ -457,7 +457,7 @@ await waitFor('frontend', `http://127.0.0.1:${PORTS.web}/`, fe, 45, join(LOG_DIR
 
 // ---------------------------------------------------------------- ready ----
 console.log('');
-console.log(`  ${BLD}ARKA is running${RST}`);
+console.log(`  ${BLD}SmritiSetu is running${RST}`);
 console.log('');
 console.log(`    app          ${BLD}http://localhost:${PORTS.web}${RST}`);
 console.log(`    api          ${DIM}http://localhost:${PORTS.api}/api/health${RST}`);

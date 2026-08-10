@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, useMemo } from 'react'
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY
 
 /**
- * Map styling tuned to the ARKA palette — warm paper, muted ink, no points of
+ * Map styling tuned to the SmritiSetu palette — warm paper, muted ink, no points of
  * interest. A stock Google map next to this typography looks like a screenshot
  * from a different product.
  */
@@ -216,7 +216,7 @@ function GoogleMap({
     if (error === 'no-key') {
         return (
             <Placeholder style={style}>
-                The map picture is not set up on this ARKA installation, so the
+                The map picture is not set up on this SmritiSetu installation, so the
                 location is shown as coordinates below. &ldquo;Get directions&rdquo;
                 still works.
                 <span className="muted" style={{ display: 'block', marginTop: 'var(--s2)', fontSize: 'var(--text-xs)' }}>

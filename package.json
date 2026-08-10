@@ -1,8 +1,8 @@
 {
-  "name": "arka",
+  "name": "smritisetu",
   "version": "1.0.0",
   "private": true,
-  "description": "ARKA — a memory-care companion for people living with Alzheimer's and the people who care for them",
+  "description": "SmritiSetu — a memory-care companion for people living with Alzheimer's and the people who care for them",
   "license": "MIT",
   "engines": {
     "node": ">=18"

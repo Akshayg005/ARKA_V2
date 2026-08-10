@@ -1,8 +1,9 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { api } from '../services/api'
 import PageSkeleton, { CardsSkeleton } from '../components/Skeleton'
 import {
-    Plus, Trash2, Upload, User, Mic, Square, X, Save, Volume2, Pencil, Phone, Star
+    Plus, Trash2, Upload, User, Mic, Square, X, Save, Volume2, Pencil, Phone, Star,
+    Camera, CameraOff
 } from 'lucide-react'
 
 const RELATIONSHIP_SUGGESTIONS = [
@@ -331,6 +332,13 @@ function PersonModal({ person, onClose, onSave }) {
     const audioChunksRef = useRef([])
     const fileInputRef = useRef(null)
 
+    // Camera capture state
+    const videoRef = useRef(null)
+    const cameraStreamRef = useRef(null)
+    const [cameraOpen, setCameraOpen] = useState(false)
+    const [cameraReady, setCameraReady] = useState(false)
+    const [cameraError, setCameraError] = useState('')
+
     useEffect(() => {
         loadPatients()
     }, [])
@@ -370,6 +378,85 @@ function PersonModal({ person, onClose, onSave }) {
         }
     }
 
+    // ---- Camera capture for face photo ----
+
+    const hasCameraSupport = typeof navigator !== 'undefined' &&
+        navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function'
+
+    const stopFaceCamera = useCallback(() => {
+        const stream = cameraStreamRef.current
+        cameraStreamRef.current = null
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop())
+        }
+        setCameraOpen(false)
+        setCameraReady(false)
+        setCameraError('')
+    }, [])
+
+    const openFaceCamera = useCallback(async () => {
+        setCameraOpen(true)
+        setCameraReady(false)
+        setCameraError('')
+
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 640 } },
+                audio: false
+            })
+
+            cameraStreamRef.current = stream
+
+            requestAnimationFrame(() => {
+                const video = videoRef.current
+                if (video && cameraStreamRef.current) {
+                    video.srcObject = stream
+                    video.onloadedmetadata = () => {
+                        video.play()
+                        setCameraReady(true)
+                    }
+                }
+            })
+        } catch (err) {
+            console.error('Camera error:', err)
+            if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+                setCameraError('Camera permission was denied. Please allow camera access in your browser settings.')
+            } else if (err.name === 'NotFoundError') {
+                setCameraError('No camera found on this device.')
+            } else {
+                setCameraError('Could not open the camera. Please try again.')
+            }
+        }
+    }, [])
+
+    const captureFacePhoto = useCallback(async () => {
+        const video = videoRef.current
+        if (!video || !cameraReady) return
+
+        const canvas = document.createElement('canvas')
+        canvas.width = video.videoWidth
+        canvas.height = video.videoHeight
+        const ctx = canvas.getContext('2d')
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
+
+        const blob = await new Promise(resolve =>
+            canvas.toBlob(resolve, 'image/jpeg', 0.92)
+        )
+
+        const file = new File([blob], 'camera-capture.jpg', { type: 'image/jpeg' })
+        setFaceFile(file)
+        setFacePreview(canvas.toDataURL('image/jpeg', 0.92))
+        stopFaceCamera()
+    }, [cameraReady, stopFaceCamera])
+
+    // Clean up camera when modal closes/unmounts
+    useEffect(() => {
+        return () => {
+            const stream = cameraStreamRef.current
+            if (stream) stream.getTracks().forEach(track => track.stop())
+        }
+    }, [])
+
     const startRecording = async () => {
         try {
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
@@ -402,7 +489,7 @@ function PersonModal({ person, onClose, onSave }) {
 
     const handleSubmit = async (e) => {
         e.preventDefault()
-        if (!formData.name || (!person && !formData.patient_id)) return
+        if (!formData.name || !formData.relationship || (!person && !formData.patient_id)) return
 
         setLoading(true)
         setError('')
@@ -531,7 +618,9 @@ function PersonModal({ person, onClose, onSave }) {
                         </div>
 
                         <div className="field reveal">
-                            <label className="label" htmlFor="relationship">Relationship</label>
+                            <label className="label" htmlFor="relationship">
+                                Relationship <span className="label__req">*</span>
+                            </label>
                             <select
                                 id="relationship"
                                 value={formData.relationship === 'Other' || RELATIONSHIP_SUGGESTIONS.includes(formData.relationship) ? formData.relationship : (formData.relationship ? 'Other' : '')}
@@ -540,6 +629,7 @@ function PersonModal({ person, onClose, onSave }) {
                                     setFormData({ ...formData, relationship: val === 'Other' ? '' : val, _isOther: val === 'Other' });
                                 }}
                                 className="input"
+                                required
                             >
                                 <option value="" disabled>Select relationship...</option>
                                 {RELATIONSHIP_SUGGESTIONS.map(r => (
@@ -613,22 +703,126 @@ function PersonModal({ person, onClose, onSave }) {
 
                         <div className="field">
                             <span className="label">Photograph</span>
-                            <button
-                                type="button"
-                                className="dropzone"
-                                onClick={() => fileInputRef.current?.click()}
-                            >
-                                {facePreview ? (
-                                    <img src={facePreview} alt="Selected face" />
-                                ) : (
-                                    <>
-                                        <Upload size={22} aria-hidden="true" />
-                                        <span style={{ fontSize: 'var(--text-sm)' }}>
-                                            {person?.image_path ? 'Replace the photograph' : 'Choose a clear photograph of their face'}
-                                        </span>
-                                    </>
+
+                            {/* Camera viewfinder */}
+                            {cameraOpen && (
+                                <div
+                                    style={{
+                                        position: 'relative',
+                                        width: '100%',
+                                        maxWidth: 320,
+                                        aspectRatio: '1',
+                                        borderRadius: 'var(--r-md)',
+                                        overflow: 'hidden',
+                                        background: 'var(--paper-invert)',
+                                        marginBottom: 'var(--s4)'
+                                    }}
+                                >
+                                    <video
+                                        ref={videoRef}
+                                        autoPlay
+                                        playsInline
+                                        muted
+                                        style={{
+                                            width: '100%',
+                                            height: '100%',
+                                            objectFit: 'cover'
+                                        }}
+                                    />
+
+                                    {!cameraReady && !cameraError && (
+                                        <div style={{
+                                            position: 'absolute', inset: 0,
+                                            display: 'grid', placeItems: 'center',
+                                            color: 'var(--ink-onDark)'
+                                        }}>
+                                            <span className="spinner spinner--lg spinner--onDark" />
+                                        </div>
+                                    )}
+
+                                    {cameraError && (
+                                        <div style={{
+                                            position: 'absolute', inset: 0,
+                                            display: 'grid', placeItems: 'center',
+                                            color: 'var(--ink-onDark)', padding: 'var(--s4)',
+                                            textAlign: 'center'
+                                        }}>
+                                            <div>
+                                                <CameraOff size={32} aria-hidden="true" />
+                                                <p style={{ marginTop: 'var(--s3)', fontSize: 'var(--text-sm)' }}>{cameraError}</p>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    <div style={{
+                                        position: 'absolute', bottom: 0, left: 0, right: 0,
+                                        display: 'flex', justifyContent: 'center', gap: 'var(--s3)',
+                                        padding: 'var(--s4)',
+                                        background: 'linear-gradient(transparent, rgba(0,0,0,.5))'
+                                    }}>
+                                        <button
+                                            type="button"
+                                            className="btn btn--ghost btn--sm"
+                                            onClick={stopFaceCamera}
+                                            style={{ color: 'var(--ink)', background: 'rgba(255,255,255,.85)', borderColor: 'var(--rule)' }}
+                                        >
+                                            <X size={15} aria-hidden="true" /> Cancel
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="btn btn--primary btn--sm"
+                                            onClick={captureFacePhoto}
+                                            disabled={!cameraReady}
+                                        >
+                                            <Camera size={15} aria-hidden="true" /> Capture
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Upload dropzone + preview */}
+                            {!cameraOpen && (
+                                <button
+                                    type="button"
+                                    className="dropzone"
+                                    onClick={() => fileInputRef.current?.click()}
+                                >
+                                    {facePreview ? (
+                                        <img src={facePreview} alt="Selected face" />
+                                    ) : (
+                                        <>
+                                            <Upload size={22} aria-hidden="true" />
+                                            <span style={{ fontSize: 'var(--text-sm)' }}>
+                                                {person?.image_path ? 'Replace the photograph' : 'Choose a clear photograph of their face'}
+                                            </span>
+                                        </>
+                                    )}
+                                </button>
+                            )}
+
+                            <div className="row" style={{ gap: 'var(--s2)', marginTop: 'var(--s2)' }}>
+                                {hasCameraSupport && (
+                                    <button
+                                        type="button"
+                                        className="btn btn--ghost btn--sm"
+                                        onClick={cameraOpen ? stopFaceCamera : openFaceCamera}
+                                        disabled={loading}
+                                    >
+                                        <Camera size={15} aria-hidden="true" />
+                                        {cameraOpen ? 'Close camera' : 'Take photo'}
+                                    </button>
                                 )}
-                            </button>
+                                {facePreview && !cameraOpen && (
+                                    <button
+                                        type="button"
+                                        className="btn btn--ghost btn--sm"
+                                        onClick={() => { setFaceFile(null); setFacePreview(null) }}
+                                    >
+                                        <X size={15} aria-hidden="true" /> Remove
+                                    </button>
+                                )}
+                            </div>
+
                             <input
                                 ref={fileInputRef}
                                 type="file"

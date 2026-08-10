@@ -59,7 +59,7 @@ function Settings() {
             const url = URL.createObjectURL(blob)
             const a = document.createElement('a')
             a.href = url
-            a.download = `arka-my-data-${new Date().toISOString().slice(0, 10)}.json`
+            a.download = `smritisetu-my-data-${new Date().toISOString().slice(0, 10)}.json`
             a.click()
             URL.revokeObjectURL(url)
         } catch (err) {
@@ -101,7 +101,7 @@ function Settings() {
 
                     <div className="panel panel--pad" style={{ marginTop: 'var(--s5)' }}>
                         <p className="prose">
-                            ARKA can turn a photo of a face into a numeric fingerprint so it can
+                            SmritiSetu can turn a photo of a face into a numeric fingerprint so it can
                             recognise that person later. The fingerprint is stored; the original
                             photo is not kept for matching.
                         </p>
@@ -213,7 +213,7 @@ function Settings() {
 
                     <div className="panel panel--pad" style={{ marginTop: 'var(--s5)' }}>
                         <p className="prose">
-                            Download everything ARKA holds about you — your profile, your people,
+                            Download everything SmritiSetu holds about you — your profile, your people,
                             your medicines and your care record.
                         </p>
                         <button

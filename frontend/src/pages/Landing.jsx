@@ -9,7 +9,7 @@ const CAPABILITIES = [
     {
         icon: Camera,
         title: 'Recognise a face',
-        body: 'Point the camera at someone. ARKA says who they are in one plain line — no menus, no guessing.'
+        body: 'Point the camera at someone. SmritiSetu says who they are in one plain line — no menus, no guessing.'
     },
     {
         icon: Volume2,
@@ -205,7 +205,7 @@ function Landing() {
                     }}
                 >
                     <div className="row row--between row--wrap" style={{ gap: 'var(--s4)' }}>
-                        <span className="mono muted">ARKA — Memory Care</span>
+                        <span className="mono muted"><em>SmritiSetu</em> · स्मृतिसेतु — Memory Care</span>
                         <span className="mono muted">Made with care, for people who give it</span>
                     </div>
                 </footer>

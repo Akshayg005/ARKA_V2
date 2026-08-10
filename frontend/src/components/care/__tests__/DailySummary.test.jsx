@@ -157,7 +157,7 @@ describe('a day with nothing in it', () => {
         day.mockResolvedValue(aDay())
         renderSummary()
 
-        expect(await screen.findByText(/fills in as Pat uses ARKA/i)).toBeInTheDocument()
+        expect(await screen.findByText(/fills in as Pat uses SmritiSetu/i)).toBeInTheDocument()
     })
 })
 

@@ -80,7 +80,7 @@ function Navbar() {
             <div className={`shell masthead-nav__inner${user ? ' masthead-nav__inner--authed' : ''}`}>
                 {!user ? (
                     <>
-                        <Link to="/" className="wordmark" aria-label="ARKA — home">ARKA</Link>
+                        <Link to="/" className="wordmark" aria-label="SmritiSetu — home">SmritiSetu</Link>
                         <nav aria-label="Primary">
                             <ul className="navlist">
                                 {/* Router links, not bare anchors: these target
@@ -112,9 +112,9 @@ function Navbar() {
                             </span>
                         </button>
 
-                        <Link to="/" className="wordmark" aria-label="ARKA — home">ARKA</Link>
+                        <Link to="/" className="wordmark" aria-label="SmritiSetu — home">SmritiSetu</Link>
 
-                        {/* Invisible spacer to balance the 3-column grid so ARKA stays centered */}
+                        {/* Invisible spacer to balance the 3-column grid so SmritiSetu stays centered */}
                         <span className="hamburger-spacer" aria-hidden="true" />
                     </>
                 )}

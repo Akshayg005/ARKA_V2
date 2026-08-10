@@ -4,7 +4,7 @@ import { settle, TEST_JPEG, TEST_PNG } from './helpers.js'
 /**
  * File upload flows.
  *
- * ARKA's uploads are all images or audio destined for a private bucket, and
+ * SmritiSetu's uploads are all images or audio destined for a private bucket, and
  * they are downscaled in the browser first. The interesting cases are therefore
  * the rejections — wrong type, too large, unreadable — because those are what a
  * caretaker hits with a real photo library, and a silent failure there means a

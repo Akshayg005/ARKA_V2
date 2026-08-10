@@ -57,14 +57,14 @@ export function isSpeechSynthesisSupported() {
 // So a warmer voice is picked deliberately, and the delivery is slowed and
 // softened. None of this is cosmetic. A calm, unhurried voice is easier to
 // follow when your processing is slower than it used to be, and it is the
-// difference between ARKA feeling like a person helping and a device reporting.
+// difference between SmritiSetu feeling like a person helping and a device reporting.
 // ---------------------------------------------------------------------------
 
 /**
  * Voices known to be warm and natural, best first.
  *
  * Matched loosely on name because the exact inventory differs by platform and
- * by what the user has installed. Indian English is preferred first — ARKA's
+ * by what the user has installed. Indian English is preferred first — SmritiSetu's
  * users are in India, and a familiar accent is easier to follow than a
  * technically clearer unfamiliar one.
  */

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, vi } from 'vitest'
 /**
  * Browser APIs jsdom does not implement.
  *
- * ARKA leans on the hardware side of the browser more than most apps do —
+ * SmritiSetu leans on the hardware side of the browser more than most apps do —
  * camera, microphone, geolocation, speech synthesis and recognition are all
  * load-bearing features, not progressive enhancements. jsdom provides none of
  * them, so without stubs a component test fails on a missing global long before

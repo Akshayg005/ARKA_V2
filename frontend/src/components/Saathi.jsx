@@ -98,7 +98,7 @@ function Saathi() {
         const relation = result?.relationship
 
         if (result?.status !== 'success' || !name) {
-            recordActivity('recognition', 'Looked at someone ARKA did not recognise', {
+            recordActivity('recognition', 'Looked at someone SmritiSetu did not recognise', {
                 matched: false,
                 note: 'No match in their album'
             })
@@ -120,7 +120,7 @@ function Saathi() {
                 confidence_tier: result.confidence_tier || null,
                 // Worth surfacing to a caretaker: a hesitant match on a close
                 // relative is a different signal from a confident one.
-                note: result.confidence_tier === 'high' ? undefined : 'ARKA was not certain'
+                note: result.confidence_tier === 'high' ? undefined : 'SmritiSetu was not certain'
             }
         )
 
@@ -146,7 +146,7 @@ function Saathi() {
         if (objects.length === 0) {
             recordActivity(
                 'object_scan',
-                target ? `Looked for their ${target}, found nothing` : 'Looked at something ARKA could not identify',
+                target ? `Looked for their ${target}, found nothing` : 'Looked at something SmritiSetu could not identify',
                 { found: false, target: target || null }
             )
             return say('I could not make anything out. Try holding the camera steadier.')

@@ -320,7 +320,7 @@ function PatientMatch({ match }) {
                         {carers === 1 ? 'One other person' : `${carers} other people`} already
                         {carers === 1 ? ' looks' : ' look'} after them. Care can be shared.</>
                     : <><ShieldCheck size={12} aria-hidden="true" />
-                        Nobody is looking after them on ARKA yet.</>}
+                        Nobody is looking after them on SmritiSetu yet.</>}
             </p>
         </div>
     )
