@@ -234,7 +234,7 @@ function MedicationModal({ patientId, medication, onClose, onSaved }) {
         dosage: medication?.dosage || '',
         instructions: medication?.instructions || ''
     })
-    const [times, setTimes] = useState(medication?.times || ['08:00'])
+    const [times, setTimes] = useState(medication?.times || [])
     const [custom, setCustom] = useState('')
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState('')

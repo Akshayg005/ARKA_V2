@@ -4,6 +4,7 @@ const { supabaseClient, supabaseAdmin } = require('../services/supabaseService')
 const { validateBody, schemas } = require('../middleware/validateInput');
 const authMiddleware = require('../middleware/authMiddleware');
 const { decodeAvatar, storeAvatar } = require('../services/avatarService');
+const { syncCaretakerIntoAlbum } = require('../services/careLinkService');
 const { logFromRequest, logPiiAccess } = require('../utils/piiLog');
 const multer = require('multer');
 const mlService = require('../services/mlService');
@@ -250,6 +251,32 @@ router.post('/signup', validateBody(schemas.signup), async (req, res) => {
 
             if (linkErr) {
                 console.error('Failed to link patient to new caretaker:', linkErr);
+            }
+
+            // The caretaker provided a face photo at signup, so consent is
+            // implicit. Setting it now means syncCaretakerIntoAlbum can enrol
+            // their face in the patient's album immediately rather than
+            // waiting for the Settings page.
+            await supabaseAdmin
+                .from('profiles')
+                .update({ face_consent_at: new Date().toISOString(), face_consent_version: 'signup' })
+                .eq('id', data.user.id)
+                .then(({ error: consentErr }) => {
+                    if (consentErr) console.error('Face consent update failed (non-blocking):', consentErr.message);
+                });
+
+            // Add the caretaker into the patient's "known people" album so they
+            // appear in the patient's "Call someone" list and can be recognised
+            // by face recognition. Best-effort: a failure here must not undo a
+            // legitimate signup.
+            try {
+                await syncCaretakerIntoAlbum(supabaseAdmin, {
+                    caretakerId: data.user.id,
+                    patientId: patientToLink.id,
+                    relation: care_relationship || null
+                });
+            } catch (albumErr) {
+                console.error('Album sync failed (non-blocking):', albumErr.message);
             }
         }
 

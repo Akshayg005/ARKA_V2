@@ -20,6 +20,72 @@ const { isAssignedCaretaker } = require('../middleware/authorization');
 const { dbFailure } = require('../utils/dbError');
 const router = express.Router();
 
+/** Prefix used in `notes` to identify reminders auto-created from a medication. */
+const MED_REMINDER_TAG = '[Medication reminder]';
+
+/**
+ * Build gentle, spoken-aloud wording for a medication reminder.
+ *
+ * This is read to an Alzheimer's patient by the device, so plain, warm
+ * language matters more than brevity. The name alone is always included;
+ * dosage and instructions are appended when present so the patient hears
+ * everything they need in one sentence.
+ */
+function reminderTitle(name, dosage, instructions) {
+    let title = `It is time for your medicine \u2014 ${name}`;
+    if (dosage) title += `, ${dosage}`;
+    if (instructions) title += ` (${instructions})`;
+    return title;
+}
+
+/**
+ * Create one spoken reminder per medication time for today.
+ *
+ * Reminders are one-shot (date + time), so this creates entries for the
+ * current day only. The medication schedule screen handles the daily
+ * recurrence; these are supplementary voice nudges. Failures are logged
+ * but never propagated — a reminder that did not save must not prevent
+ * the medication itself from being recorded.
+ */
+async function createMedicationReminders(supabaseAdmin, { medicationId, patientId, name, dosage, instructions, times, createdBy }) {
+    if (!times || times.length === 0) return;
+
+    const today = new Date().toISOString().slice(0, 10);
+    const rows = times.map(t => ({
+        patient_id: patientId,
+        title: reminderTitle(name, dosage, instructions),
+        notes: `${MED_REMINDER_TAG} med:${medicationId}`,
+        remind_date: today,
+        remind_time: t,
+        created_by: createdBy
+    }));
+
+    const { error } = await supabaseAdmin
+        .from('reminders')
+        .insert(rows);
+
+    if (error) {
+        console.error('Auto-reminder creation failed (non-blocking):', error.message);
+    }
+}
+
+/**
+ * Remove all auto-generated reminders tied to a specific medication.
+ *
+ * Uses the tagged `notes` field to scope the delete so manually-created
+ * reminders are never touched.
+ */
+async function removeMedicationReminders(supabaseAdmin, medicationId) {
+    const { error } = await supabaseAdmin
+        .from('reminders')
+        .delete()
+        .like('notes', `${MED_REMINDER_TAG} med:${medicationId}%`);
+
+    if (error) {
+        console.error('Auto-reminder cleanup failed (non-blocking):', error.message);
+    }
+}
+
 /** Resolve which patient this request is about, enforcing access. */
 async function resolvePatient(req, res, requested) {
     const { supabaseAdmin, user } = req;
@@ -287,6 +353,19 @@ router.post('/', requireRole('caretaker'), validateBody(schemas.createMedication
 
         if (error) return dbFailure(res, error, req.path, req.requestId);
 
+        // Create spoken reminders for each medication time so the voice
+        // assistant nudges the patient. Best-effort: a failed reminder
+        // must never block the medication from being saved.
+        await createMedicationReminders(supabaseAdmin, {
+            medicationId: data.id,
+            patientId: patient_id,
+            name,
+            dosage,
+            instructions,
+            times: data.times,
+            createdBy: user.id
+        });
+
         res.status(201).json({ medication: data });
     } catch (err) {
         console.error('Create medication error:', err);
@@ -328,6 +407,21 @@ router.put('/:id', requireRole('caretaker'), validateParams(schemas.uuidParam), 
 
         if (error) return dbFailure(res, error, req.path, req.requestId);
 
+        // Refresh spoken reminders: remove old ones and create new ones
+        // reflecting the updated name, dosage, instructions or times.
+        if (data.is_active) {
+            await removeMedicationReminders(supabaseAdmin, id);
+            await createMedicationReminders(supabaseAdmin, {
+                medicationId: id,
+                patientId: existing.patient_id,
+                name: data.name,
+                dosage: data.dosage,
+                instructions: data.instructions,
+                times: data.times,
+                createdBy: user.id
+            });
+        }
+
         res.json({ medication: data });
     } catch (err) {
         console.error('Update medication error:', err);
@@ -364,6 +458,9 @@ router.delete('/:id', requireRole('caretaker'), validateParams(schemas.uuidParam
             .eq('id', id);
 
         if (error) return dbFailure(res, error, req.path, req.requestId);
+
+        // Clean up any outstanding spoken reminders for this medication.
+        await removeMedicationReminders(supabaseAdmin, id);
 
         res.json({ message: 'Medication stopped', code: 'DEACTIVATED' });
     } catch (err) {

@@ -55,6 +55,12 @@ function Login() {
             errors.avatar = 'A profile photo is required.'
         }
 
+        if (formData.role === 'caretaker') {
+            if (!formData.phone.trim()) {
+                errors.phone = 'A phone number is required so the patient can call you.'
+            }
+        }
+
         if (formData.role === 'patient') {
             if (!formData.emergencyContactName.trim()) {
                 errors.emergencyContactName = 'Please give a name for the emergency contact.'
@@ -247,6 +253,45 @@ function Login() {
                                     </div>
                                 </div>
                             )}
+                            {/* Phone number — required for caretakers (shown in
+                                patient's "Call someone"), optional for patients. */}
+                            {!isLogin && (
+                                <div className="field reveal">
+                                    <label className="label" htmlFor="phone">
+                                        Your phone number{' '}
+                                        {formData.role === 'caretaker' && <span className="label__req">*</span>}
+                                    </label>
+                                    <div className="input-affix">
+                                        <Phone size={16} aria-hidden="true" />
+                                        <input
+                                            id="phone"
+                                            type="tel"
+                                            name="phone"
+                                            value={formData.phone}
+                                            onChange={handleChange}
+                                            className="input"
+                                            placeholder="+91 98765 43210"
+                                            autoComplete="tel"
+                                            maxLength={20}
+                                            required={formData.role === 'caretaker'}
+                                            aria-invalid={fieldErrors.phone ? 'true' : undefined}
+                                            aria-describedby={fieldErrors.phone ? 'err-phone' : undefined}
+                                        />
+                                    </div>
+                                    {fieldErrors.phone ? (
+                                        <p id="err-phone" className="notice notice--error"
+                                           style={{ fontSize: 'var(--text-xs)' }} role="alert">
+                                            {fieldErrors.phone}
+                                        </p>
+                                    ) : (
+                                        <p className="muted" style={{ fontSize: 'var(--text-xs)' }}>
+                                            {formData.role === 'caretaker'
+                                                ? 'Shown on the patient\u2019s \u201cCall someone\u201d screen so they can reach you.'
+                                                : 'So a caretaker can reach you. Optional, but recommended.'}
+                                        </p>
+                                    )}
+                                </div>
+                            )}
 
                             {/* Patient contact details. Collected at signup because
                                 an SOS from someone with no caretaker yet is
@@ -254,27 +299,6 @@ function Login() {
                                 what the app can still offer them. */}
                             {isPatientSignup && (
                                 <>
-                                    <div className="field reveal">
-                                        <label className="label" htmlFor="phone">Your phone number</label>
-                                        <div className="input-affix">
-                                            <Phone size={16} aria-hidden="true" />
-                                            <input
-                                                id="phone"
-                                                type="tel"
-                                                name="phone"
-                                                value={formData.phone}
-                                                onChange={handleChange}
-                                                className="input"
-                                                placeholder="+44 7700 900123"
-                                                autoComplete="tel"
-                                                maxLength={20}
-                                            />
-                                        </div>
-                                        <p className="muted" style={{ fontSize: 'var(--text-xs)' }}>
-                                            So a caretaker can reach you. Optional, but recommended.
-                                        </p>
-                                    </div>
-
                                     <div className="field reveal">
                                         <label className="label" htmlFor="emergencyContactName">
                                             Emergency contact name <span className="label__req">*</span>

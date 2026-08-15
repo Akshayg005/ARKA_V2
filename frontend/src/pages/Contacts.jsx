@@ -102,7 +102,7 @@ function Contacts() {
                                         style={{
                                             flexDirection: 'row',
                                             alignItems: 'center',
-                                            minHeight: '112px',
+                                            minHeight: '140px',
                                             gap: 'var(--s5)'
                                         }}
                                         aria-label={`Call ${person.name}${person.relationship ? `, your ${person.relationship}` : ''}`}
@@ -121,6 +121,9 @@ function Contacts() {
                                                     {person.relationship}
                                                 </span>
                                             )}
+                                            <span className="muted" style={{ display: 'block', fontSize: 'var(--text-sm)', marginTop: 'var(--s1)' }}>
+                                                {person.phone}
+                                            </span>
                                         </span>
 
                                         {person.is_emergency_contact && (
@@ -170,7 +173,7 @@ function ContactPortrait({ person }) {
     }, [person.image_path])
 
     const box = {
-        width: 76, height: 76, flexShrink: 0,
+        width: 112, height: 112, flexShrink: 0,
         borderRadius: 'var(--r-sm)',
         background: 'var(--paper-sunken)',
         overflow: 'hidden',
@@ -193,7 +196,7 @@ function ContactPortrait({ person }) {
     return (
         <span style={box}>
             {person.name
-                ? <span className="display" style={{ fontSize: '1.75rem', color: 'var(--ink-muted)' }}>
+                ? <span className="display" style={{ fontSize: '2.5rem', color: 'var(--ink-muted)' }}>
                     {person.name.trim()[0].toUpperCase()}
                   </span>
                 : <User size={26} className="muted" aria-hidden="true" />}
