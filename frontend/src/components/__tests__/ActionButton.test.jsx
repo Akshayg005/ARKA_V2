@@ -5,6 +5,21 @@ import userEvent from '@testing-library/user-event'
 import ActionButton from '../ActionButton'
 
 /**
+ * ActionButton's try/finally re-throws the onClick error on purpose (the caller
+ * owns reporting). In a real app a parent error boundary or .catch() handles it;
+ * in tests the rejection is "unhandled" and Vitest counts it against the run.
+ * This helper silences rejections with the expected message for the duration of
+ * one test.
+ */
+function suppressRejection(message) {
+    const handler = (e) => {
+        if (e?.reason?.message === message) e.preventDefault()
+    }
+    window.addEventListener('unhandledrejection', handler)
+    return () => window.removeEventListener('unhandledrejection', handler)
+}
+
+/**
  * The button that shows it is working.
  *
  * Three things have to hold, and the third is the one that was always missing
@@ -142,6 +157,7 @@ describe('once the action finishes', () => {
     // The one that was always missed. A failed request used to leave the button
     // disabled forever, so the only way to retry was to reload the page.
     it('returns to its label after a failure', async () => {
+        const cleanup = suppressRejection('network down')
         const user = userEvent.setup()
         const onClick = vi.fn(async () => { throw new Error('network down') })
         render(<ActionButton onClick={onClick}>Delete</ActionButton>)
@@ -150,9 +166,11 @@ describe('once the action finishes', () => {
 
         await waitFor(() => expect(screen.getByRole('button')).toBeEnabled())
         expect(screen.getByText('Delete')).toBeVisible()
+        cleanup()
     })
 
     it('can be pressed again after a failure', async () => {
+        const cleanup = suppressRejection('network down')
         const user = userEvent.setup()
         const onClick = vi.fn(async () => { throw new Error('network down') })
         render(<ActionButton onClick={onClick}>Delete</ActionButton>)
@@ -162,6 +180,7 @@ describe('once the action finishes', () => {
         await user.click(screen.getByRole('button'))
 
         expect(onClick).toHaveBeenCalledTimes(2)
+        cleanup()
     })
 
     it('does not swallow the error from the caller', async () => {
@@ -241,6 +260,7 @@ describe('edge cases', () => {
         })
 
         it('returns to its label after a failure', async () => {
+            const cleanup = suppressRejection('network down')
             const user = userEvent.setup()
             const onClick = async () => { throw new Error('network down') }
             inStrictMode(<ActionButton onClick={onClick}>Delete</ActionButton>)
@@ -249,6 +269,7 @@ describe('edge cases', () => {
 
             await waitFor(() => expect(screen.getByRole('button')).toBeEnabled())
             expect(screen.getByRole('button')).not.toHaveAttribute('aria-busy')
+            cleanup()
         })
 
         it('can be pressed again afterwards', async () => {
