@@ -62,7 +62,7 @@ class TestDetection:
 
             data = client.post("/detect-face", files=upload).json()
 
-        assert data["detector"] == "mediapipe"
+        assert data["detector"] == "retinaface"
 
     # The whole point of the endpoint: when nothing detects a face, say so.
     def test_reports_no_face_when_every_detector_fails(self, client, upload):
@@ -76,13 +76,13 @@ class TestDetection:
         assert data["detector"] is None
 
     def test_falls_through_to_the_next_detector(self, client, upload):
-        """mediapipe may be absent; opencv should still get a turn."""
+        """retinaface may fail; mediapipe should still get a turn."""
         calls = []
 
         def flaky(img_path, detector_backend, enforce_detection, align):
             calls.append(detector_backend)
-            if detector_backend == "mediapipe":
-                raise ImportError("mediapipe not installed")
+            if detector_backend == "retinaface":
+                raise ImportError("retinaface not installed")
             return [{"face": "data"}]
 
         with mocked_deepface() as deepface:
@@ -90,9 +90,9 @@ class TestDetection:
 
             data = client.post("/detect-face", files=upload).json()
 
-        assert calls[0] == "mediapipe"
+        assert calls[0] == "retinaface"
         assert data["face_detected"] is True
-        assert data["detector"] == "opencv"
+        assert data["detector"] == "mediapipe"
 
     # enforce_detection=True and no "skip" backend are what make a negative
     # answer meaningful. If either changes, this endpoint silently becomes a
